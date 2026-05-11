@@ -34,61 +34,63 @@ st.markdown("""
     [data-testid="stSidebar"] { display: none; }
     
     .main-header {
-        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
         padding: 2rem;
         border-radius: 16px;
         margin-bottom: 1.5rem;
-        color: white;
+        color: #333;
         text-align: center;
+        border: 1px solid #dee2e6;
     }
     .main-header h1 {
         font-size: 2.2rem;
         font-weight: 700;
         margin: 0;
-        background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+        background: linear-gradient(90deg, #0052d4, #4364f7, #6fb1fc);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .main-header p {
         font-size: 1rem;
-        color: #a8a8b3;
+        color: #6c757d;
         margin: 0.5rem 0 0 0;
     }
     
     .metric-card {
-        background: linear-gradient(135deg, #1a1a2e, #16213e);
-        border: 1px solid rgba(58, 123, 213, 0.3);
+        background: #ffffff;
+        border: 1px solid #dee2e6;
         border-radius: 12px;
         padding: 1.2rem;
         text-align: center;
         transition: transform 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
     }
     .metric-card:hover {
         transform: translateY(-2px);
-        border-color: rgba(58, 123, 213, 0.6);
+        border-color: #adb5bd;
     }
     .metric-value {
         font-size: 2rem;
         font-weight: 700;
-        background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+        background: linear-gradient(90deg, #0052d4, #4364f7, #6fb1fc);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .metric-label {
         font-size: 0.85rem;
-        color: #a8a8b3;
+        color: #6c757d;
         margin-top: 0.3rem;
     }
     
-    .stage-1 { color: #4CAF50; font-weight: 600; }
-    .stage-2 { color: #FF9800; font-weight: 600; }
-    .stage-3 { color: #FF5722; font-weight: 600; }
-    .stage-4 { color: #F44336; font-weight: 600; }
-    .stage-5 { color: #9C27B0; font-weight: 700; }
+    .stage-1 { color: #2e7d32; font-weight: 600; }
+    .stage-2 { color: #ed6c02; font-weight: 600; }
+    .stage-3 { color: #d32f2f; font-weight: 600; }
+    .stage-4 { color: #c62828; font-weight: 600; }
+    .stage-5 { color: #7b1fa2; font-weight: 700; }
     
     .dry-run-badge {
-        background: #2d5016;
-        color: #7eff3b;
+        background: #e8f5e9;
+        color: #2e7d32;
         padding: 0.3rem 0.8rem;
         border-radius: 20px;
         font-size: 0.8rem;
@@ -96,8 +98,8 @@ st.markdown("""
         display: inline-block;
     }
     .live-badge {
-        background: #501616;
-        color: #ff3b3b;
+        background: #ffebee;
+        color: #c62828;
         padding: 0.3rem 0.8rem;
         border-radius: 20px;
         font-size: 0.8rem;
@@ -106,10 +108,17 @@ st.markdown("""
     }
     
     div[data-testid="stMetric"] {
-        background: linear-gradient(135deg, #1a1a2e, #16213e);
-        border: 1px solid rgba(58, 123, 213, 0.2);
+        background: #ffffff;
+        border: 1px solid #dee2e6;
         border-radius: 12px;
         padding: 1rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    div[data-testid="stMetric"] label {
+        color: #6c757d !important;
+    }
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
+        color: #333333 !important;
     }
     
     .stTabs [data-baseweb="tab-list"] {
@@ -301,7 +310,7 @@ with tab2:
             fig_stages.update_layout(
                 plot_bgcolor="rgba(0,0,0,0)",
                 paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#e0e0e0",
+                font_color="#333333",
                 showlegend=False,
             )
             st.plotly_chart(fig_stages, use_container_width=True)
@@ -325,7 +334,7 @@ with tab2:
             fig_pie.update_layout(
                 plot_bgcolor="rgba(0,0,0,0)",
                 paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#e0e0e0",
+                font_color="#333333",
             )
             st.plotly_chart(fig_pie, use_container_width=True)
 
@@ -347,7 +356,7 @@ with tab2:
         fig_dso.update_layout(
             plot_bgcolor="rgba(0,0,0,0)",
             paper_bgcolor="rgba(0,0,0,0)",
-            font_color="#e0e0e0",
+            font_color="#333333",
         )
 
         benchmark = get_dso_benchmark()
