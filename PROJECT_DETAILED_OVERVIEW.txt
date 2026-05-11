@@ -1,0 +1,580 @@
+================================================================================
+FINANCE CREDIT FOLLOW-UP EMAIL AGENT - COMPLETE PROJECT DOCUMENTATION
+AI-Powered Autonomous Debt Recovery & DSO Optimization System
+================================================================================
+
+PAGE 1: PROJECT OVERVIEW & PROBLEM STATEMENT
+================================================================================
+
+Project Title: Finance Credit Follow-Up Email Agent
+Type: AI-Powered Multi-Agent System for Automated Debt Recovery
+Technology Stack: Python, LangGraph, Google Gemini 2.5 Flash, Streamlit, SQLite
+Category: Generative AI + FinTech Automation
+
+PROBLEM STATEMENT:
+In corporate finance departments, managing overdue invoices and credit recovery
+is a labor-intensive, repetitive process. Finance teams spend significant time
+manually drafting follow-up emails to clients with outstanding payments. Each
+email requires different tone and urgency based on how long the payment has been
+overdue. A 3-day overdue invoice needs a gentle reminder, while a 25-day overdue
+invoice needs a stern final notice. This manual process leads to:
+
+1. Inconsistent communication - Different team members write in different styles
+2. Delayed follow-ups - Human bottleneck slows down the recovery pipeline
+3. Compliance risks - Incorrect tone or missing information in emails
+4. Poor tracking - No centralized audit trail of all communications
+5. Wasted working capital - Slow collections increase DSO (Days Sales Outstanding)
+
+SOLUTION:
+An autonomous AI agent system that automatically:
+- Reads overdue invoices from a database
+- Classifies each invoice into the correct escalation stage (1-5)
+- Generates personalized, tone-appropriate follow-up emails using LLM
+- Validates each email against business rules before sending
+- Dispatches emails (or simulates in dry-run mode)
+- Logs every action in a tamper-evident audit trail
+- Provides a real-time dashboard for the finance team
+
+KEY DIFFERENTIATORS:
+- Not just a chatbot - it is a fully autonomous multi-agent pipeline
+- 5-stage tone escalation matrix mandated by business requirements
+- Built-in security: PII masking, prompt injection defense, SHA-256 audit
+- Production-ready with dry-run safety mode by default
+- Interactive Streamlit dashboard for monitoring and analytics
+
+
+PAGE 2: SYSTEM ARCHITECTURE & DESIGN
+================================================================================
+
+ARCHITECTURE PATTERN: LangGraph Multi-Agent Supervisor Pattern
+
+The system uses LangGraph (by LangChain) to orchestrate a pipeline of 5
+specialized AI agents. Each agent has a single responsibility and passes
+its output to the next agent through a shared state object.
+
+PIPELINE FLOW:
+  START --> Data Ingestion --> Security Agent --> Generator Agent --> Compliance Agent --> Dispatch Agent --> END
+                                                      ^                    |
+                                                      +------ retry -------+
+
+  Special case: If an invoice is 30+ days overdue (Stage 5), it bypasses
+  the Generator and Compliance agents entirely and goes straight to Dispatch
+  where it gets flagged for legal review (no email is sent).
+
+AGENT DESCRIPTIONS:
+
+1. DATA INGESTION AGENT (data_ingestion.py)
+   - Reads invoice data from the workflow state
+   - Calculates days overdue from the due date
+   - Maps days overdue to one of 5 escalation stages
+   - Formats currency amounts
+   - Flags Stage 5 invoices for legal review
+
+2. SECURITY AGENT (security_agent.py)
+   - Validates input field formats (email, invoice number, amount)
+   - Sanitizes text fields against prompt injection attacks
+   - Masks PII (Personally Identifiable Information) for logging
+   - Wraps data in XML delimiters for safe LLM consumption
+
+3. GENERATOR AGENT (generator.py)
+   - Selects the appropriate system prompt based on escalation stage
+   - Calls Google Gemini 2.5 Flash with structured output
+   - Parses the LLM JSON response into a validated Pydantic model
+   - Handles errors and retries gracefully
+
+4. COMPLIANCE AGENT (compliance.py)
+   - Validates tone matches the mandated escalation stage
+   - Checks confidence score against threshold (0.7)
+   - Verifies invoice number, amount, and client name appear in email
+   - Validates subject line and body length
+   - Routes back to Generator for retry if validation fails (max 3 retries)
+
+5. DISPATCH AGENT (supervisor.py - dispatch_node)
+   - Sends email via SMTP (live mode) or logs to console (dry-run mode)
+   - Computes SHA-256 hash of email body for tamper evidence
+   - Creates audit trail entry in SQLite database
+   - Updates follow-up count on the invoice record
+
+TECHNOLOGY CHOICES:
+- LangGraph: Chosen over plain LangChain for its graph-based workflow with
+  conditional edges and retry loops. It provides better control flow than
+  simple chain-based approaches.
+- Google Gemini 2.5 Flash: Chosen for its speed, cost-effectiveness, and
+  excellent structured output capabilities. Free tier available.
+- SQLite: Lightweight, zero-config database perfect for single-server
+  deployment. No need for PostgreSQL/MySQL complexity.
+- Streamlit: Rapid dashboard development with rich widgets and charts.
+- Pydantic: Type-safe data validation catches LLM hallucinations.
+
+
+PAGE 3: TONE ESCALATION MATRIX (CORE BUSINESS LOGIC)
+================================================================================
+
+The heart of this system is the 5-stage Tone Escalation Matrix. This is a
+business-mandated framework that dictates exactly how the AI should communicate
+based on how long a payment has been overdue.
+
+STAGE 1: WARM & FRIENDLY (1-7 days overdue)
+  Tone: Warm, conversational, positive
+  Assumption: Payment was simply overlooked
+  Salutation: "Hi [Name],"
+  Key Phrases: "gentle reminder", "friendly nudge"
+  CTA: Include payment link for easy processing
+  Rules: NO mention of consequences. Must include "if already processed,
+         please disregard"
+  Urgency Level: Low
+  Example Subject: "Quick Reminder: Invoice INV-2024-001 - INR 50,000"
+
+STAGE 2: POLITE BUT FIRM (8-14 days overdue)
+  Tone: Professional, direct, remove casual pleasantries
+  Salutation: "Dear [Name],"
+  Key Phrases: "payment still pending", "previous reminder"
+  CTA: Ask client to confirm specific payment date
+  Rules: Reference previous reminder. No threats.
+  Urgency Level: Medium
+
+STAGE 3: FORMAL & SERIOUS (15-21 days overdue)
+  Tone: Formal, serious, concerned
+  Salutation: "Dear Mr./Ms. [Last Name],"
+  Key Phrases: "escalating concern", "impact on credit terms"
+  CTA: Respond within 48 hours
+  Rules: Mention impact on credit terms. Include "IMPORTANT" in subject.
+  Urgency Level: High
+  Response Deadline: 48 hours
+
+STAGE 4: STERN & URGENT (22-30 days overdue)
+  Tone: Stern, urgent, uncompromising - FINAL NOTICE
+  Salutation: "Dear Mr./Ms. [Last Name],"
+  Key Phrases: "FINAL NOTICE", "legal and recovery team"
+  CTA: Pay immediately or call. No further reminders.
+  Rules: NO mitigating language ("we hope", "at your convenience").
+         Must mention legal escalation. Include "FINAL NOTICE" in subject.
+  Urgency Level: Critical
+  Response Deadline: 24 hours
+
+STAGE 5: LEGAL FLAG (30+ days overdue)
+  Action: NO email is generated
+  The invoice is flagged for manual legal/finance review
+  Assigned to finance manager for human intervention
+  Agent stops processing this invoice entirely
+
+
+PAGE 4: DATA MODELS & SCHEMAS (Pydantic Validation)
+================================================================================
+
+The system uses Pydantic v2 models for strict type validation across all
+data flows. This is critical because LLM outputs can hallucinate or produce
+incorrect data.
+
+1. InvoiceRecord (models/schemas.py)
+   Represents a single pending invoice. Key fields:
+   - invoice_no: Unique identifier (e.g., INV-2024-001)
+   - client_name: Business name
+   - contact_person: Person to address emails to
+   - client_email: Email address for follow-up
+   - amount: Outstanding amount (must be > 0)
+   - currency: INR by default
+   - due_date: Original payment due date
+   - follow_up_count: How many follow-ups already sent
+   - payment_link: URL for online payment
+   Computed Fields (auto-calculated):
+   - days_overdue: Calculated from due_date vs today
+   - escalation_stage: Determined from days_overdue
+   - stage_number: Numeric 1-5 for sorting
+   - formatted_amount: Display-ready amount string
+
+2. EmailOutput (models/schemas.py)
+   Structured output schema ENFORCED on the LLM. Every generated email
+   MUST conform to this exact structure:
+   - subject_line: Must include invoice number (validated)
+   - body_text: Must not contain generic placeholders (validated)
+   - tone_used: Must exactly match the mandated stage tone
+   - confidence_score: 0.0 to 1.0, self-assessed by LLM
+   - requires_human_review: Boolean flag
+   Custom Validators:
+   - subject_not_empty: Rejects empty subjects
+   - body_not_generic: Catches unfilled placeholders like {client_name}
+
+3. AuditEntry (models/schemas.py)
+   Immutable audit trail record:
+   - log_id: UUID v4, auto-generated
+   - timestamp: UTC timestamp
+   - email_body_hash: SHA-256 hash for tamper evidence
+   - send_status: Sent / Failed / Dry-Run / Flagged
+   - llm_confidence_score: How confident was the LLM
+
+4. WorkflowState (agents/state.py)
+   TypedDict that flows through the entire LangGraph pipeline. Contains
+   all fields needed by every agent in the pipeline - input data,
+   escalation info, security state, generated email, compliance results,
+   dispatch status, and flags.
+
+
+PAGE 5: SECURITY ARCHITECTURE
+================================================================================
+
+Security is a first-class concern in this system because:
+1. Client financial data (PII) passes through a cloud LLM
+2. Untrusted data from CSV/database could contain prompt injection attacks
+3. Generated emails must be auditable and tamper-evident
+
+THREE SECURITY LAYERS:
+
+LAYER 1: INPUT SANITIZATION (security/input_sanitizer.py)
+  Purpose: Defend against prompt injection attacks
+  How: Regex-based detection and removal of known injection patterns
+  Patterns detected:
+  - "ignore all previous instructions"
+  - "you are now a..."
+  - "act as a..."
+  - "forget everything"
+  - "override your rules"
+  - "new instructions:"
+  - Attempts to break XML data delimiters
+  Also validates:
+  - Email format (regex validation)
+  - Invoice number format (alphanumeric + hyphens only)
+  - Amount is positive number
+  XML Wrapping:
+  All untrusted data is wrapped in <invoice_data> XML tags before being
+  sent to the LLM. This creates a clear boundary between system
+  instructions and user data in the prompt.
+
+LAYER 2: PII MASKING (security/pii_masker.py)
+  Purpose: Protect sensitive client data from exposure
+  Two modes:
+  a) Reversible masking: For LLM processing
+     - Replaces PII with tokens like <EMAIL_1>, <PHONE_2>
+     - Original values restored in final email locally
+  b) One-way masking: For audit logs
+     - Permanently redacts with asterisks (e.g., ab***@domain.com)
+  PII types detected:
+  - Email addresses
+  - Phone numbers (Indian format: +91 or 10-digit starting with 6-9)
+  - PAN numbers (Indian tax ID: ABCDE1234F format)
+  - Aadhaar numbers (Indian ID: 12-digit)
+  - Bank account numbers (9-18 digits)
+
+LAYER 3: OUTPUT VALIDATION (security/output_validator.py)
+  Purpose: Catch LLM hallucinations and wrong outputs
+  Checks performed:
+  - Tone matches mandated escalation stage (critical!)
+  - Confidence score above threshold (0.7)
+  - Invoice number appears in email body AND subject line
+  - Amount appears in email body
+  - Client name appears in email body
+  - Subject line length: 10-200 characters
+  - Body length: minimum 50 characters
+  - Human review flag check
+
+ADDITIONAL SECURITY MEASURES:
+- API keys stored in .env file, never hardcoded
+- Dry-run mode enabled by default (no real emails sent)
+- SHA-256 hash of every email body stored in audit trail
+- All database operations use parameterized queries (SQL injection safe)
+- WAL (Write-Ahead Logging) mode for database integrity
+
+
+PAGE 6: DATABASE & DATA LAYER
+================================================================================
+
+DATABASE: SQLite with WAL mode for concurrent access safety
+
+TABLES:
+
+1. invoices
+   - invoice_no (TEXT, PRIMARY KEY)
+   - client_name, contact_person, client_email (TEXT, NOT NULL)
+   - amount (REAL, NOT NULL)
+   - currency (TEXT, DEFAULT 'INR')
+   - due_date (TEXT, NOT NULL)
+   - follow_up_count (INTEGER, DEFAULT 0)
+   - payment_link, phone, notes (TEXT)
+   - status (TEXT, DEFAULT 'pending')
+   - created_at, updated_at (TEXT, auto-timestamped)
+
+2. audit_trail
+   - log_id (TEXT, PRIMARY KEY) - UUID v4
+   - timestamp (TEXT, NOT NULL)
+   - invoice_number (TEXT, FOREIGN KEY -> invoices)
+   - days_overdue_at_send (INTEGER)
+   - escalation_stage (INTEGER, 1-5)
+   - tone_applied (TEXT)
+   - email_subject (TEXT)
+   - email_body_hash (TEXT) - SHA-256
+   - send_status (TEXT) - Sent/Failed/Dry-Run/Flagged
+   - llm_confidence_score (REAL, 0.0-1.0)
+   - error_message (TEXT)
+
+INDEXES:
+   - idx_audit_invoice: Fast lookup by invoice number
+   - idx_audit_timestamp: Fast sorting by time
+   - idx_audit_status: Fast filtering by status
+
+DATA INGESTION:
+   CSV files are ingested using pandas. INSERT OR REPLACE ensures
+   idempotent re-imports. The sample dataset contains 17 invoices
+   across all 5 escalation stages for comprehensive testing.
+
+AUDIT LOGGING:
+   Every agent action is logged to both:
+   1. SQLite audit_trail table (primary, structured)
+   2. JSON file backup (logs/email_audit.json)
+   This dual-write ensures data durability.
+
+DSO CALCULATION (services/dso_calculator.py):
+   DSO = (Accounts Receivable / Total Credit Sales) x Period Days
+   Two methods implemented:
+   1. Balance Sheet Method: Simple, good for stable sales
+   2. Countback Method: More accurate for seasonal businesses
+   Also calculates Capital Unlocked = reduction in working capital
+   when DSO improves due to agent intervention.
+
+
+PAGE 7: PROMPT ENGINEERING & LLM INTEGRATION
+================================================================================
+
+The system uses a layered prompt architecture:
+
+MASTER SYSTEM PROMPT (shared by all stages):
+   - Defines the AI's role as a corporate finance assistant
+   - Lists 7 critical rules (populate all fields, no placeholders, etc.)
+   - Specifies exact JSON output format
+   - Enforces currency formatting and date formatting
+
+STAGE-SPECIFIC PROMPTS (appended to master):
+   Each stage adds specific instructions:
+   - Exact tone description
+   - Salutation style
+   - Allowed and forbidden phrases
+   - DO and DON'T lists
+   - Mandatory fields in output
+
+USER PROMPT (built dynamically per invoice):
+   All invoice data is injected into XML tags:
+   <invoice_data>
+     <invoice_number>INV-2024-001</invoice_number>
+     <client_name>ABC Corp</client_name>
+     <amount>INR 50,000.00</amount>
+     ... etc
+   </invoice_data>
+
+LLM CONFIGURATION:
+   - Model: Google Gemini 2.5 Flash
+   - Temperature: 0.4 (balanced creativity with consistency)
+   - API Key: From .env file via google-generativeai SDK
+   - Integration: LangChain's ChatGoogleGenerativeAI wrapper
+   - Output Parsing: JSON extracted from markdown code blocks if needed,
+     then validated through Pydantic EmailOutput model
+
+RETRY MECHANISM:
+   If the Compliance Agent rejects an email, it routes back to the
+   Generator Agent with feedback. Maximum 3 retries. After max retries,
+   the email is approved with warnings logged (graceful degradation).
+
+ANTI-HALLUCINATION MEASURES:
+   1. Structured JSON output enforced by Pydantic schema
+   2. Placeholder detection catches generic outputs
+   3. Invoice number must appear in both subject and body
+   4. Amount must appear in body
+   5. Client name must appear in body
+   6. Tone string must exactly match mandated stage
+
+
+PAGE 8: STREAMLIT DASHBOARD (FRONTEND)
+================================================================================
+
+The Streamlit dashboard provides a real-time command center for the
+finance team. It is a single-page application with no sidebar -- all
+controls are on the main landing page.
+
+HEADER SECTION:
+   - Gradient background with project title
+   - Premium Inter font from Google Fonts
+
+CONTROLS ROW (top of page):
+   - Dry-Run Toggle: Switch between safe simulation and live email sending
+   - Run Agent Button: Trigger the agent pipeline manually
+   - CSV Upload: Upload new invoice data files
+   - Date Range Filter: Filter invoices by due date period
+
+KPI METRICS ROW:
+   5 key performance indicators:
+   - Total Outstanding AR (Accounts Receivable)
+   - Current DSO (Days Sales Outstanding)
+   - Number of Overdue Invoices
+   - Accounts Flagged for Legal
+   - Total Emails Dispatched
+
+TAB 1: INVOICE QUEUE
+   - Full data table of all invoices
+   - Color-coded status by escalation stage
+   - Progress bar for days overdue
+   - Stage filter dropdown
+   - Alert banner for Stage 5 (legal) accounts
+
+TAB 2: ANALYTICS
+   - Bar chart: Escalation stage distribution
+   - Pie chart: Outstanding amount by stage
+   - Line chart: DSO trend over time (simulated)
+   - DSO benchmark line (industry standard: 45 days)
+   - Capital unlocked metric
+
+TAB 3: EMAIL PREVIEW
+   - Dropdown to select generated emails
+   - Metadata panel (invoice, client, tone, confidence, SHA-256)
+   - Email preview panel
+   - Section for legal-flagged accounts
+
+TAB 4: AUDIT TRAIL
+   - Complete audit log table with timestamp, status, confidence
+   - CSV download button
+   - Raw JSON log viewer (expandable)
+
+TAB 5: ABOUT
+   - Project description
+   - Architecture summary
+   - Tone escalation matrix table
+   - Security features list
+
+DESIGN:
+   - Dark mode with gradient backgrounds
+   - Glassmorphism-inspired metric cards
+   - Color-coded stages (green to red to purple)
+   - Responsive layout using Streamlit columns
+
+
+PAGE 9: PROJECT STRUCTURE & FILE MAP
+================================================================================
+
+finance-followup-agent/
+|
+|-- main.py                    CLI entry point (argparse)
+|-- app.py                     Streamlit dashboard (full frontend)
+|-- config.py                  Central configuration (env vars, paths)
+|-- test_verify.py             Quick verification test script
+|-- requirements.txt           Python dependencies
+|-- README.md                  Project documentation
+|-- .env.example               Template for environment variables
+|-- .gitignore                 Git ignore rules
+|
+|-- agents/                    LangGraph agent nodes
+|   |-- __init__.py
+|   |-- state.py               WorkflowState TypedDict definition
+|   |-- data_ingestion.py      Agent 1: Read & classify invoices
+|   |-- security_agent.py      Agent 2: PII masking & sanitization
+|   |-- generator.py           Agent 3: LLM email generation
+|   |-- compliance.py          Agent 4: Business rule validation
+|   |-- supervisor.py          Agent 5: Dispatch + pipeline orchestrator
+|
+|-- models/                    Data models
+|   |-- __init__.py
+|   |-- schemas.py             Pydantic models (Invoice, Email, Audit)
+|   |-- escalation.py          Tone escalation matrix configuration
+|
+|-- services/                  Business logic services
+|   |-- __init__.py
+|   |-- database.py            SQLite database manager
+|   |-- email_sender.py        DryRun and SMTP email senders
+|   |-- dso_calculator.py      DSO calculation methods
+|
+|-- prompts/                   LLM prompt templates
+|   |-- __init__.py
+|   |-- templates.py           Stage-specific system prompts
+|
+|-- security/                  Security modules
+|   |-- __init__.py
+|   |-- input_sanitizer.py     Prompt injection defense
+|   |-- output_validator.py    LLM output validation
+|   |-- pii_masker.py          PII detection and masking
+|
+|-- data/                      Data files
+|   |-- sample_invoices.csv    17 sample invoice records
+|   |-- credit_records.db      SQLite database (auto-created)
+|
+|-- logs/                      Audit logs
+|   |-- email_audit.json       JSON backup of audit trail
+|
+|-- docs/                      Technical documentation
+|   |-- TECHNICAL_DECISIONS.md  Design rationale
+|   |-- SECURITY_MITIGATIONS.md Security architecture
+|   |-- PROMPT_ITERATIONS.md    Prompt engineering notes
+|
+|-- sample_output/             Example outputs
+    |-- sample_emails_log.md   Sample generated emails
+
+
+DEPENDENCIES (requirements.txt):
+   - langchain-google-genai: Gemini LLM integration
+   - langchain-core: Base LangChain framework
+   - langgraph: Multi-agent workflow orchestration
+   - pydantic: Data validation and settings
+   - python-dotenv: Environment variable loading
+   - pandas: CSV data processing
+   - streamlit: Dashboard framework
+   - plotly: Interactive charts
+
+
+PAGE 10: HOW TO RUN & USAGE GUIDE
+================================================================================
+
+PREREQUISITES:
+   - Python 3.10+
+   - Google AI Studio API key (free at https://aistudio.google.com/)
+
+SETUP:
+   1. Clone the repository
+   2. Create virtual environment: python -m venv venv
+   3. Activate: venv\Scripts\activate (Windows)
+   4. Install dependencies: pip install -r requirements.txt
+   5. Copy .env.example to .env
+   6. Add your GOOGLE_API_KEY to .env
+
+RUNNING THE AGENT (CLI):
+   python main.py                     # Dry-run with sample data
+   python main.py --csv invoices.csv  # Custom CSV file
+   python main.py --live              # Send real emails (WARNING!)
+
+RUNNING THE DASHBOARD:
+   python main.py --dashboard
+   OR directly:
+   streamlit run app.py
+   This opens the dashboard at http://localhost:8501
+
+SAMPLE DATA:
+   The project includes 17 sample invoices covering all 5 escalation
+   stages for comprehensive testing. Invoice dates are set relative
+   to ensure variety across stages.
+
+DRY-RUN MODE (DEFAULT):
+   By default, the system runs in dry-run mode. This means:
+   - All emails are generated and validated normally
+   - Instead of sending via SMTP, emails are printed to console
+   - Full audit trail is still created
+   - Dashboard shows all data normally
+   This allows safe testing without accidentally emailing real clients.
+
+LIVE MODE:
+   To send real emails:
+   1. Configure SMTP credentials in .env
+   2. Run with --live flag OR toggle in dashboard
+   3. System will send via SMTP (tested with Gmail)
+
+KEY METRICS:
+   - 17 sample invoices across 5 escalation stages
+   - 3 retry attempts for failed compliance checks
+   - 0.7 confidence threshold for email approval
+   - SHA-256 hash of every email for tamper evidence
+   - Full audit trail with timestamp, status, and confidence score
+
+FUTURE ENHANCEMENTS:
+   - Webhook integration for payment confirmation
+   - Multi-language email support
+   - Scheduled automatic runs via cron/scheduler
+   - Email template customization UI
+   - Integration with ERP systems (SAP, Oracle)
+   - Payment gateway integration for one-click payment links
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================

@@ -1,0 +1,18 @@
+invoice_no,client_name,contact_person,client_email,amount,currency,due_date,follow_up_count,payment_link,phone,notes
+INV-2024-001,Kapoor Industries Pvt Ltd,Rajesh Kapoor,rajesh.kapoor@kapoorindustries.com,45000,INR,2026-05-07,0,https://pay.company.com/inv-2024-001,+91-9876543210,Regular client - quarterly orders
+INV-2024-002,Sharma Textiles,Anita Sharma,anita.sharma@sharmatextiles.in,128500,INR,2026-05-04,1,https://pay.company.com/inv-2024-002,+91-9123456789,High-value client since 2019
+INV-2024-003,Gupta Electronics Ltd,Vikram Gupta,vikram@guptaelectronics.com,32000,INR,2026-05-06,0,https://pay.company.com/inv-2024-003,+91-8765432100,New client - first order
+INV-2024-004,Mehta Construction Co,Priya Mehta,priya.mehta@mehtaconstruction.in,275000,INR,2026-04-28,2,https://pay.company.com/inv-2024-004,+91-9988776655,Large infrastructure project payment
+INV-2024-005,Patel Pharma Solutions,Arun Patel,arun.patel@patelpharma.com,67500,INR,2026-04-22,3,https://pay.company.com/inv-2024-005,+91-7766554433,Multiple reminders sent - no response
+INV-2024-006,Singh Logistics,Harpreet Singh,harpreet@singhlogistics.in,89000,INR,2026-04-27,2,https://pay.company.com/inv-2024-006,+91-9654321098,Previously reliable payer
+INV-2024-007,Reddy & Associates,Suresh Reddy,suresh.reddy@reddyassociates.com,155000,INR,2026-04-16,4,https://pay.company.com/inv-2024-007,+91-8899001122,Escalated twice already
+INV-2024-008,Joshi IT Services,Deepa Joshi,deepa@joshiit.com,41000,INR,2026-05-08,0,https://pay.company.com/inv-2024-008,+91-9012345678,Small IT consultancy
+INV-2024-009,Kumar Steel Works,Ramesh Kumar,ramesh.kumar@kumarsteel.in,520000,INR,2026-04-05,4,https://pay.company.com/inv-2024-009,+91-7788990011,High-value overdue - needs legal review
+INV-2024-010,Nair Food Products,Lakshmi Nair,lakshmi@nairfoods.com,18500,INR,2026-05-09,0,https://pay.company.com/inv-2024-010,+91-9345678901,Seasonal buyer
+INV-2024-011,Iyer Consulting Group,Venkatesh Iyer,venkatesh.iyer@iyerconsulting.in,95000,INR,2026-05-01,1,https://pay.company.com/inv-2024-011,+91-8456789012,Management consulting services
+INV-2024-012,Das Manufacturing,Sanjay Das,sanjay.das@dasmfg.com,73000,INR,2026-04-25,2,https://pay.company.com/inv-2024-012,+91-9567890123,Partial payment received earlier
+INV-2024-013,Bose Technologies,Ritu Bose,ritu.bose@bosetech.in,210000,INR,2026-05-03,1,https://pay.company.com/inv-2024-013,+91-8678901234,Tech company - annual contract
+INV-2024-014,Chatterjee Exports,Arjun Chatterjee,arjun@chatterjeeexports.com,340000,INR,2026-03-25,4,https://pay.company.com/inv-2024-014,+91-7789012345,Export order - currency fluctuation issues cited
+INV-2024-015,Malhotra Retail Chain,Neha Malhotra,neha.malhotra@malhotraretail.in,56000,INR,2026-05-02,1,https://pay.company.com/inv-2024-015,+91-9890123456,Multi-branch retail client
+INV-2024-016,Saxena Automotive,Rohit Saxena,rohit@saxenaauto.com,148000,INR,2026-05-05,0,https://pay.company.com/inv-2024-016,+91-8901234567,Auto parts supplier
+INV-2024-017,Verma Legal Associates,Kavita Verma,kavita.verma@vermalegal.in,28000,INR,2026-04-19,0,https://pay.company.com/inv-2024-017,+91-7012345678,Legal services retainer

@@ -1,0 +1,34 @@
+# Environment variables (NEVER commit)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database files (generated at runtime)
+data/*.db
+
+# Logs (generated at runtime)
+logs/*.json
+logs/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

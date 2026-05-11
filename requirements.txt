@@ -1,0 +1,31 @@
+# ============================================
+# Finance Credit Follow-Up Email Agent
+# Dependencies
+# ============================================
+
+# --- LLM & Agent Framework ---
+langchain>=0.3.0
+langchain-google-genai>=2.0.0
+langchain-core>=0.3.0
+langgraph>=0.2.0
+
+# --- Data & Validation ---
+pandas>=2.1.0
+openpyxl>=3.1.0
+pydantic>=2.5.0
+
+# --- Database ---
+# SQLite is built-in to Python
+
+# --- UI Dashboard ---
+streamlit>=1.30.0
+plotly>=5.18.0
+
+# --- Security ---
+python-dotenv>=1.0.0
+
+# --- Email ---
+# smtplib is built-in to Python
+
+# --- Utilities ---
+uuid6>=2024.1.12
