@@ -27,97 +27,237 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    
-    * { font-family: 'Inter', sans-serif; }
-    
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+    :root {
+        --paper: #181b17;
+        --panel: #23271f;
+        --panel-raised: #2a2f25;
+        --ink: #f3f1e8;
+        --muted: #b5b8aa;
+        --accent: #f96835;
+        --accent-text: #ff956f;
+        --sage: #9fbf7f;
+        --sand: #d9cfb4;
+        --critical: #ff5c4d;
+        --border: #44483d;
+    }
+
+    html, body, [data-testid="stAppViewContainer"], .stApp {
+        background-color: var(--paper) !important;
+        color: var(--ink) !important;
+        font-family: 'IBM Plex Sans', Arial, sans-serif !important;
+    }
+
+    * { border-radius: 0px !important; }
     [data-testid="stSidebar"] { display: none; }
-    
+    header[data-testid="stHeader"] { background: var(--paper) !important; border-bottom: 1px solid var(--border); }
+
+    h1, h2 {
+        font-family: 'Barlow Condensed', Impact, sans-serif !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: -0.02em !important;
+        color: var(--ink) !important;
+    }
+    h3, h4, p, span, label, div {
+        font-family: 'IBM Plex Sans', Arial, sans-serif;
+    }
+
+    @keyframes gridDrift {
+        from { background-position: 0 0; }
+        to { background-position: 64px 64px; }
+    }
+    @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes livePulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+    }
+    @keyframes tickerScroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+
     .main-header {
-        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-        padding: 2rem;
-        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+        background-color: var(--paper);
+        background-image:
+            linear-gradient(to right, rgba(68, 72, 61, 0.35) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(68, 72, 61, 0.35) 1px, transparent 1px);
+        background-size: 64px 64px;
+        animation: gridDrift 28s linear infinite;
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--accent);
+        padding: 2rem 2.2rem 1.4rem 2.2rem;
         margin-bottom: 1.5rem;
-        color: white;
-        text-align: center;
+        color: var(--ink);
+    }
+    .main-header::after {
+        content: "";
+        position: absolute;
+        width: 420px; height: 420px;
+        right: -60px; top: -120px;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(249, 104, 53, 0.18), transparent 68%);
+    }
+    .hero-eyebrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+    .hero-asterisk {
+        display: inline-block;
+        color: var(--accent);
+        font-weight: 700;
+        animation: spinSlow 16s linear infinite;
     }
     .main-header h1 {
-        font-size: 2.2rem;
-        font-weight: 700;
-        margin: 0;
-        background: linear-gradient(90deg, #00d2ff, #3a7bd5);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        font-family: 'Barlow Condensed', Impact, sans-serif !important;
+        font-size: clamp(2.4rem, 4.2vw, 3.8rem) !important;
+        font-weight: 800 !important;
+        line-height: 0.92 !important;
+        text-transform: uppercase !important;
+        margin: 0 !important;
+        color: var(--ink) !important;
+        animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .main-header h1 span.accent-line {
+        display: block;
+        color: var(--accent-text) !important;
     }
     .main-header p {
         font-size: 1rem;
-        color: #a8a8b3;
-        margin: 0.5rem 0 0 0;
+        color: var(--muted);
+        margin: 0.85rem 0 0 0;
+        animation: fadeSlideUp 0.8s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    
-    .metric-card {
-        background: linear-gradient(135deg, #1a1a2e, #16213e);
-        border: 1px solid rgba(58, 123, 213, 0.3);
-        border-radius: 12px;
-        padding: 1.2rem;
-        text-align: center;
-        transition: transform 0.2s;
+    .hero-ticker-wrap {
+        overflow: hidden;
+        margin-top: 1.25rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        white-space: nowrap;
     }
-    .metric-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(58, 123, 213, 0.6);
-    }
-    .metric-value {
-        font-size: 2rem;
-        font-weight: 700;
-        background: linear-gradient(90deg, #00d2ff, #3a7bd5);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-    .metric-label {
-        font-size: 0.85rem;
-        color: #a8a8b3;
-        margin-top: 0.3rem;
-    }
-    
-    .stage-1 { color: #4CAF50; font-weight: 600; }
-    .stage-2 { color: #FF9800; font-weight: 600; }
-    .stage-3 { color: #FF5722; font-weight: 600; }
-    .stage-4 { color: #F44336; font-weight: 600; }
-    .stage-5 { color: #9C27B0; font-weight: 700; }
-    
-    .dry-run-badge {
-        background: #2d5016;
-        color: #7eff3b;
-        padding: 0.3rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
+    .hero-ticker {
         display: inline-block;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent-text);
+        animation: tickerScroll 24s linear infinite;
+    }
+
+    .dry-run-badge, .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.8rem;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 1px solid var(--border);
+    }
+    .dry-run-badge {
+        background: var(--panel);
+        color: var(--sage);
+        border-color: var(--sage);
     }
     .live-badge {
-        background: #501616;
-        color: #ff3b3b;
-        padding: 0.3rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
+        background: var(--panel);
+        color: var(--critical);
+        border-color: var(--critical);
+    }
+    .status-dot {
+        width: 7px; height: 7px;
         display: inline-block;
+        animation: livePulse 2s ease-in-out infinite;
     }
-    
+
+    .stage-1 { color: var(--sage); font-weight: 600; }
+    .stage-2 { color: var(--sand); font-weight: 600; }
+    .stage-3 { color: var(--accent-text); font-weight: 600; }
+    .stage-4 { color: var(--accent); font-weight: 600; }
+    .stage-5 { color: var(--critical); font-weight: 700; }
+
     div[data-testid="stMetric"] {
-        background: linear-gradient(135deg, #1a1a2e, #16213e);
-        border: 1px solid rgba(58, 123, 213, 0.2);
-        border-radius: 12px;
-        padding: 1rem;
+        background: var(--panel) !important;
+        border: 1px solid var(--border) !important;
+        padding: 1rem 1.1rem !important;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+        animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    
+    div[data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent) !important;
+    }
+    div[data-testid="stMetricLabel"] p {
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.72rem !important;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted) !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-family: 'Barlow Condensed', Impact, sans-serif !important;
+        font-size: 2.1rem !important;
+        font-weight: 800 !important;
+        color: var(--ink) !important;
+    }
+
+    button[kind="primary"] {
+        background-color: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #171914 !important;
+        font-weight: 600 !important;
+        transition: transform 0.2s ease, background-color 0.2s ease !important;
+    }
+    button[kind="primary"]:hover {
+        background-color: #ff8255 !important;
+        transform: translateY(-2px);
+    }
+
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
     }
     .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--muted);
         padding: 8px 16px;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .stTabs [aria-selected="true"] {
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #171914 !important;
+        font-weight: 600 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -136,8 +276,18 @@ db = get_db()
 # Header
 st.markdown("""
 <div class="main-header">
-    <h1>Finance Credit Follow-Up Agent</h1>
-    <p>AI-Powered Autonomous Debt Recovery & DSO Optimization Command Center</p>
+    <div class="hero-eyebrow">
+        <span>FINANCE COMMAND CENTER &nbsp;·&nbsp; LANGGRAPH + GEMINI 2.5</span>
+        <span>AUTONOMOUS AR &amp; DSO ENGINE &nbsp;<span class="hero-asterisk">*</span></span>
+    </div>
+    <h1>FINANCE CREDIT<span class="accent-line">FOLLOW-UP AGENT.</span></h1>
+    <p>Autonomous multi-agent debt recovery, 5-stage tone escalation, PII masking, and real-time DSO optimization.</p>
+    <div class="hero-ticker-wrap">
+        <span class="hero-ticker">
+            5-STAGE TONE ESCALATION &nbsp;//&nbsp; PII MASKING &amp; XML ISOLATION &nbsp;//&nbsp; PYDANTIC COMPLIANCE GATE &nbsp;//&nbsp; SHA-256 TAMPER-EVIDENT AUDIT &nbsp;//&nbsp; DRY-RUN SAFE BY DEFAULT &nbsp;//&nbsp;
+            5-STAGE TONE ESCALATION &nbsp;//&nbsp; PII MASKING &amp; XML ISOLATION &nbsp;//&nbsp; PYDANTIC COMPLIANCE GATE &nbsp;//&nbsp; SHA-256 TAMPER-EVIDENT AUDIT &nbsp;//&nbsp; DRY-RUN SAFE BY DEFAULT &nbsp;//&nbsp;
+        </span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -150,9 +300,9 @@ with ctrl_col1:
                         help="When ON, emails are simulated. When OFF, real emails are sent.")
     config.DRY_RUN_MODE = dry_run
     if dry_run:
-        st.markdown('<span class="dry-run-badge">DRY-RUN MODE</span>', unsafe_allow_html=True)
+        st.markdown('<span class="dry-run-badge"><span class="status-dot" style="background:#9fbf7f"></span>DRY-RUN MODE</span>', unsafe_allow_html=True)
     else:
-        st.markdown('<span class="live-badge">LIVE MODE</span>', unsafe_allow_html=True)
+        st.markdown('<span class="live-badge"><span class="status-dot" style="background:#ff5c4d"></span>LIVE MODE</span>', unsafe_allow_html=True)
         st.warning("Real emails will be sent!")
 
 with ctrl_col2:
@@ -285,11 +435,11 @@ with tab2:
             ])
 
             colors = {
-                "Warm & Friendly": "#4CAF50",
-                "Polite but Firm": "#FF9800",
-                "Formal & Serious": "#FF5722",
-                "Stern & Urgent": "#F44336",
-                "Flag for Legal": "#9C27B0",
+                "Warm & Friendly": "#9fbf7f",
+                "Polite but Firm": "#d9cfb4",
+                "Formal & Serious": "#ff956f",
+                "Stern & Urgent": "#f96835",
+                "Flag for Legal": "#ff5c4d",
             }
 
             fig_stages = px.bar(
@@ -301,7 +451,9 @@ with tab2:
             fig_stages.update_layout(
                 plot_bgcolor="rgba(0,0,0,0)",
                 paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#e0e0e0",
+                font_color="#f3f1e8",
+                xaxis=dict(gridcolor="#44483d"),
+                yaxis=dict(gridcolor="#44483d"),
                 showlegend=False,
             )
             st.plotly_chart(fig_stages, use_container_width=True)
@@ -325,7 +477,7 @@ with tab2:
             fig_pie.update_layout(
                 plot_bgcolor="rgba(0,0,0,0)",
                 paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#e0e0e0",
+                font_color="#f3f1e8",
             )
             st.plotly_chart(fig_pie, use_container_width=True)
 
@@ -343,16 +495,18 @@ with tab2:
             title="Days Sales Outstanding (DSO) Trend",
             markers=True,
         )
-        fig_dso.update_traces(line_color="#3a7bd5", line_width=3)
+        fig_dso.update_traces(line_color="#f96835", line_width=3)
         fig_dso.update_layout(
             plot_bgcolor="rgba(0,0,0,0)",
             paper_bgcolor="rgba(0,0,0,0)",
-            font_color="#e0e0e0",
+            font_color="#f3f1e8",
+            xaxis=dict(gridcolor="#44483d"),
+            yaxis=dict(gridcolor="#44483d"),
         )
 
         benchmark = get_dso_benchmark()
         fig_dso.add_hline(y=benchmark['good'], line_dash="dash",
-                          line_color="#4CAF50", annotation_text="Good (45 days)")
+                          line_color="#9fbf7f", annotation_text="Good (45 days)")
 
         st.plotly_chart(fig_dso, use_container_width=True)
 
